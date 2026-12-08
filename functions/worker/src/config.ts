@@ -44,9 +44,11 @@ function str(env: NodeJS.ProcessEnv, key: string, dflt: string): string {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const endpoint = str(env, 'APPWRITE_ENDPOINT', 'https://fra.cloud.appwrite.io/v1').replace(/\/$/, '');
   const projectId = str(env, 'APPWRITE_PROJECT_ID', '');
-  const apiKey = str(env, 'APPWRITE_API_KEY', '');
+  // Appwrite injects APPWRITE_FUNCTION_API_KEY automatically when the function
+  // is created with scopes, so on Cloud no manual key management is needed.
+  const apiKey = str(env, 'APPWRITE_API_KEY', '') || str(env, 'APPWRITE_FUNCTION_API_KEY', '');
   if (!projectId || !apiKey) {
-    throw new Error('APPWRITE_PROJECT_ID and APPWRITE_API_KEY must be set');
+    throw new Error('APPWRITE_PROJECT_ID and APPWRITE_API_KEY (or APPWRITE_FUNCTION_API_KEY) must be set');
   }
   return {
     endpoint,
