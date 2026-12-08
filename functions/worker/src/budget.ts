@@ -27,11 +27,13 @@ interface Serialized {
 export class WriteBudget {
   used = 0;
   private dateKey: string;
+  readonly cap: number;
 
   constructor(
-    public readonly cap: number,
+    cap: number,
     now: Date = new Date(),
   ) {
+    this.cap = cap;
     this.dateKey = dayKey(now);
   }
 
