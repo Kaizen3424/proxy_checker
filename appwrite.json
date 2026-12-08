@@ -1,0 +1,41 @@
+{
+  "projectId": "REPLACE_WITH_YOUR_PROJECT_ID",
+  "projectName": "proxy-checker",
+  "functions": [
+    {
+      "$id": "worker",
+      "name": "worker",
+      "runtime": "node-22",
+      "path": "functions/worker",
+      "entrypoint": "src/main.ts",
+      "commands": "npm install",
+      "schedule": "*/10 * * * *",
+      "execute": ["any"],
+      "events": [],
+      "scopes": ["tables.read", "tables.write", "attributes.read", "attributes.write", "indexes.read", "indexes.write", "buckets.read", "buckets.write", "files.read", "files.write"],
+      "timeout": 900,
+      "enabled": true,
+      "logging": true,
+      "specification": "s-1vcpu-512mb",
+      "buildSpecification": "s-1vcpu-512mb"
+    }
+  ],
+  "sites": [
+    {
+      "$id": "site",
+      "name": "site",
+      "framework": "astro",
+      "adapter": "ssr",
+      "path": "site",
+      "buildCommand": "npm run build",
+      "installCommand": "npm install",
+      "outputDirectory": "dist",
+      "timeout": 30,
+      "buildRuntime": "node-22",
+      "runtimeSpecification": "s-1vcpu-512mb",
+      "buildSpecification": "s-1vcpu-512mb",
+      "enabled": true,
+      "logging": true
+    }
+  ]
+}

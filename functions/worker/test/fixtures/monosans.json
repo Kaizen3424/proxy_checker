@@ -1,0 +1,33 @@
+[
+  {
+    "protocol": "http",
+    "username": null,
+    "password": null,
+    "host": "167.99.90.16",
+    "port": 10000,
+    "timeout": 0.35,
+    "exit_ip": "167.99.90.16",
+    "asn": { "autonomous_system_number": 14061, "autonomous_system_organization": "DigitalOcean, LLC" },
+    "geolocation": { "country": { "iso_code": "NL", "names": { "en": "Netherlands" } } }
+  },
+  {
+    "protocol": "socks5",
+    "username": null,
+    "password": null,
+    "host": "91.134.141.4",
+    "port": 3128,
+    "timeout": 0.144,
+    "exit_ip": "51.83.12.9",
+    "asn": { "autonomous_system_number": 16276, "autonomous_system_organization": "OVH SAS" },
+    "geolocation": { "country": { "iso_code": "FR", "names": { "en": "France" } } }
+  },
+  {
+    "protocol": "socks5",
+    "username": null,
+    "password": null,
+    "host": "2.59.43.253",
+    "port": 22222,
+    "timeout": 0.512,
+    "exit_ip": "2.59.43.253"
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "_id": "6b182fa45716cad599258934",
+    "ip": "98.191.0.37",
+    "anonymityLevel": "elite",
+    "asn": "AS22773",
+    "city": "Roanoke",
+    "country": "US",
+    "google": false,
+    "isp": "Cox Communications",
+    "lastChecked": 1796752632,
+    "latency": 163.331,
+    "org": "Cox Communications Inc",
+    "port": "4145",
+    "protocols": ["socks5"],
+    "speed": 5000,
+    "upTime": 100,
+    "responseTime": 288
+  },
+  {
+    "_id": "6b182f9d5716cad599258933",
+    "ip": "95.64.183.46",
+    "anonymityLevel": "transparent",
+    "asn": "AS8359",
+    "city": "Moscow",
+    "country": "RU",
+    "isp": "MTS PJSC",
+    "latency": 51.4,
+    "port": "1080",
+    "protocols": ["socks4", "socks5"],
+    "upTime": 66.7,
+    "responseTime": 260
+  },
+  {
+    "_id": "6b182f9d5716cad599258935",
+    "ip": "192.168.1.1",
+    "anonymityLevel": "elite",
+    "country": "US",
+    "port": "8080",
+    "protocols": ["http"],
+    "upTime": 90
+  }
+]

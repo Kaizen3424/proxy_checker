@@ -1,0 +1,43 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: 'home' | 'docs' | 'sources';
+}
+const { title, description = 'Free verified SOCKS5 proxy list — updated automatically, served keyless via API.', active = 'home' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%235eead4'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%230b0e14'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="container nav-inner">
+        <a class="brand" href="/">socks<span>pool</span></a>
+        <a class={`link ${active === 'home' ? 'active' : ''}`} href="/">Proxies</a>
+        <a class={`link ${active === 'docs' ? 'active' : ''}`} href="/docs">API</a>
+        <a class={`link ${active === 'sources' ? 'active' : ''}`} href="/sources">Sources</a>
+        <span class="spacer"></span>
+        <span class="pill">SOCKS5 · free · keyless</span>
+      </div>
+    </nav>
+    <main class="container">
+      <slot />
+    </main>
+    <footer>
+      <div class="container">
+        Data aggregated from public GitHub repositories and free APIs — see
+        <a href="/sources">sources</a>. Public proxies are run by third parties;
+        use responsibly and lawfully. No warranty.
+      </div>
+    </footer>
+  </body>
+</html>

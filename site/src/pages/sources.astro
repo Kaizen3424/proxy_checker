@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Sources — verified SOCKS5 proxies" active="sources">
+  <section class="hero">
+    <h1>Sources</h1>
+    <p class="sub">
+      Public repositories and free APIs, fetched and credited per run. Reserve sources are
+      disabled by default to protect the free-tier write budget. Health updates each run.
+    </p>
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Source</th><th>Origin</th><th>License</th><th>Enabled</th><th>Last fetch</th><th>Status</th><th>Entries</th></tr>
+      </thead>
+      <tbody id="rows">
+        <tr><td colspan="7" class="empty">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    type Source = {
+      id: string; name: string; credit: string; url: string; license: string;
+      enabled: boolean; lastFetchAt: string | null; lastStatus: string; entries: number;
+    };
+    (async () => {
+      const tbody = document.getElementById('rows') as HTMLTableSectionElement;
+      try {
+        const json = (await (await fetch('/api/v1/sources')).json()) as { data: Source[] };
+        tbody.innerHTML = '';
+        for (const s of json.data) {
+          const tr = document.createElement('tr');
+          const statusOk = s.lastStatus === 'ok';
+          tr.innerHTML = `
+            <td>${s.name}</td>
+            <td><a href="${s.url}" rel="noopener" target="_blank">${s.credit}</a></td>
+            <td class="muted">${s.license}</td>
+            <td>${s.enabled ? 'yes' : '<span class="muted">reserve</span>'}</td>
+            <td class="muted">${s.lastFetchAt ? new Date(s.lastFetchAt).toISOString().replace('T', ' ').slice(0, 16) : '–'}</td>
+            <td class="${statusOk ? '' : 'muted'}">${s.lastStatus}</td>
+            <td class="mono">${s.entries}</td>`;
+          tbody.appendChild(tr);
+        }
+        if (json.data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty">No sources yet.</td></tr>';
+        }
+      } catch {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">Failed to load sources.</td></tr>';
+      }
+    })();
+  </script>
+</Base>

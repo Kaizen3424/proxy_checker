@@ -1,0 +1,71 @@
+import Base from '../layouts/Base.astro';
+import { proxiesJson, errorJson, examplesTxt, statsJson, sourcesJson, judgeJson } from '../lib/doc-samples';
+---
+
+<Base title="API docs — verified SOCKS5 proxies" active="docs">
+  <section class="hero">
+    <h1>API v1</h1>
+    <p class="sub">Free, keyless, best-effort rate limited. All responses are cached at the edge for ~60 s.</p>
+  </section>
+
+  <section class="docs">
+    <div class="notice">
+      v1 serves <strong>SOCKS5 only</strong>. Data comes from public sources and is re-validated
+      continuously; a proxy being listed means it passed a real handshake recently — it is not a guarantee.
+    </div>
+
+    <h2>GET /api/v1/proxies</h2>
+    <p>List live proxies. Sorted by score (uptime × 1000 / (latency + 100)), best first.</p>
+
+    <h3>Query parameters</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Param</th><th>Type</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">country</td><td>ISO-3166 alpha-2, repeatable</td><td><code>country=US&amp;country=DE</code></td></tr>
+          <tr><td class="mono">anonymity</td><td>repeatable enum</td><td><code>elite | anonymous | transparent | unknown</code></td></tr>
+          <tr><td class="mono">minUptime</td><td>integer 0–100</td><td>rolling success rate over the last 20 checks</td></tr>
+          <tr><td class="mono">maxLatency</td><td>integer ms</td><td>best recent latency through the proxy</td></tr>
+          <tr><td class="mono">ssl</td><td>true | false</td><td>filter by TLS capability (CONNECT to :443)</td></tr>
+          <tr><td class="mono">protocol</td><td>enum</td><td>must be <code>socks5</code> if provided (reserved)</td></tr>
+          <tr><td class="mono">limit</td><td>integer 1–100 (default 50)</td><td>page size</td></tr>
+          <tr><td class="mono">cursor</td><td>opaque</td><td>from <code>pagination.nextCursor</code>; expires when data is republished</td></tr>
+          <tr><td class="mono">format</td><td>enum</td><td><code>json</code> (default) | <code>txt</code> (<code>ip:port</code> lines) | <code>csv</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>JSON response</h3>
+    <pre><code set:html={proxiesJson} /></pre>
+
+    <h3>Errors</h3>
+    <pre><code set:html={errorJson} /></pre>
+    <p>
+      Codes: <code>VALIDATION_ERROR</code> (400) · <code>RATE_LIMITED</code> (429, includes
+      <code>Retry-After</code>) · <code>NOT_READY</code> (503, first deploy before the first run) ·
+      <code>SERVER_ERROR</code> (500).
+    </p>
+
+    <h3>Examples</h3>
+    <pre><code set:html={examplesTxt} /></pre>
+
+    <h2>GET /api/v1/stats</h2>
+    <pre><code set:html={statsJson} /></pre>
+
+    <h2>GET /api/v1/sources</h2>
+    <p>Registry with health from the last run: <code set:html={sourcesJson} /></p>
+
+    <h2>Rate limit</h2>
+    <p>
+      Best-effort, per IP: ~30 requests/minute (burst 60). <code>429</code> responses carry
+      <code>Retry-After</code>. Heavy polling is better served by the cached edge responses —
+      just keep default browser caching.
+    </p>
+
+    <h2>GET /judge</h2>
+    <p>
+      Header-echo endpoint used by the checker to grade anonymity. Public by design; returns
+      <code set:html={judgeJson} />.
+    </p>
+  </section>
+</Base>
