@@ -6,9 +6,9 @@
  * published state actually changes (or a timestamp goes stale).
  */
 
-import { P1, P3, type Priority } from './budget';
-import type { CheckOutcome } from './checker';
-import type { ProxyRow } from './types';
+import { P1, P3, type Priority } from './budget.ts';
+import type { CheckOutcome } from './checker.ts';
+import type { ProxyRow } from './types.ts';
 
 export interface MergeResult {
   changes: Record<string, unknown>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTxt, parseGeonode, parseMonosans, parseSeed } from '../src/sources';
+import { parseTxt, parseGeonode, parseMonosans, parseSeed } from '../src/sources.ts';
 
 describe('parseTxt', () => {
   it('parses plain ip:port lines', () => {

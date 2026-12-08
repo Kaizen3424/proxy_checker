@@ -1,7 +1,7 @@
 /** publish phase: build the public snapshot, upload to Storage, persist meta. */
 
-import { P2, type RunContext } from '../run';
-import type { Anonymity, Proxy, Snapshot, SourceHealth, Stats } from '../types';
+import { P2, type RunContext } from '../run.ts';
+import type { Anonymity, Proxy, Snapshot, SourceHealth, Stats } from '../types.ts';
 
 export interface PublishSummary {
   published: number;

@@ -3,9 +3,12 @@
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export class HttpError extends Error {
-  constructor(public status: number, url: string) {
+  status: number;
+
+  constructor(status: number, url: string) {
     super(`HTTP ${status} for ${url}`);
     this.name = 'HttpError';
+    this.status = status;
   }
 }
 

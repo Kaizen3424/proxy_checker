@@ -10,13 +10,13 @@
  *   POST /seed    — body {"list": "ip:port\n..."} to ingest external candidates
  */
 
-import { loadConfig } from './config';
-import { createRunContext, P2, type RunContext } from './run';
-import { Db, setupSchema } from './db';
-import { collect } from './phases/collect';
-import { validate } from './phases/validate';
-import { publish } from './phases/publish';
-import { parseSeed } from './sources';
+import { loadConfig } from './config.ts';
+import { createRunContext, P2, type RunContext } from './run.ts';
+import { Db, setupSchema } from './db.ts';
+import { collect } from './phases/collect.ts';
+import { validate } from './phases/validate.ts';
+import { publish } from './phases/publish.ts';
+import { parseSeed } from './sources.ts';
 
 interface Req {
   path?: string;

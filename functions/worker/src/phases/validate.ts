@@ -5,14 +5,14 @@
  */
 
 import { Query } from 'node-appwrite';
-import { asyncPool } from '../pool';
-import { checkProxy } from '../checker';
-import { P1, P3, type Priority } from '../budget';
-import { proxyId } from '../config';
-import type { RunContext } from '../run';
-import type { Anonymity, CandidateRow, ProxyRow } from '../types';
-import type { CheckOptions, CheckOutcome } from '../checker';
-import { mergeLiveUpdate, mergeProxyDeath } from '../merge';
+import { asyncPool } from '../pool.ts';
+import { checkProxy } from '../checker.ts';
+import { P1, P3, type Priority } from '../budget.ts';
+import { proxyId } from '../config.ts';
+import type { RunContext } from '../run.ts';
+import type { Anonymity, CandidateRow, ProxyRow } from '../types.ts';
+import type { CheckOptions, CheckOutcome } from '../checker.ts';
+import { mergeLiveUpdate, mergeProxyDeath } from '../merge.ts';
 
 export interface ValidateSummary {
   checked: number;

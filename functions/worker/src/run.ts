@@ -1,11 +1,11 @@
 /** Shared per-execution context: config, db, budget, in-memory run state. */
 
-import type { Config } from './config';
-import { Db } from './db';
-import { P1, P2, P3, WriteBudget, type Priority } from './budget';
-import { judgeBaseline } from './checker';
-import { getEgressIp } from './net';
-import type { SourceHealth } from './types';
+import type { Config } from './config.ts';
+import { Db } from './db.ts';
+import { P1, P2, P3, WriteBudget, type Priority } from './budget.ts';
+import { judgeBaseline } from './checker.ts';
+import { getEgressIp } from './net.ts';
+import type { SourceHealth } from './types.ts';
 
 export interface IndexEntry {
   /** 'pending' = collected but not yet inserted into DB (budget); else DB status. */

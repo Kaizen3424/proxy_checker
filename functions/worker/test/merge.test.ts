@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { mergeLiveUpdate, mergeProxyDeath } from '../src/merge';
-import type { ProxyRow } from '../src/types';
-import type { CheckOutcome } from '../src/checker';
+import { mergeLiveUpdate, mergeProxyDeath } from '../src/merge.ts';
+import type { ProxyRow } from '../src/types.ts';
+import type { CheckOutcome } from '../src/checker.ts';
 
 function row(overrides: Partial<ProxyRow> = {}): ProxyRow {
   return {

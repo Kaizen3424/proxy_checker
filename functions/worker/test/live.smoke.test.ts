@@ -5,10 +5,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { SOURCES, parseByKind } from '../src/sources';
-import { fetchText } from '../src/net';
-import { checkProxy } from '../src/checker';
-import { loadConfig } from '../src/config';
+import { SOURCES, parseByKind } from '../src/sources.ts';
+import { fetchText } from '../src/net.ts';
+import { checkProxy } from '../src/checker.ts';
+import { loadConfig } from '../src/config.ts';
 
 // The live tests never touch Appwrite, but loadConfig validates credentials —
 // feed it dummies.

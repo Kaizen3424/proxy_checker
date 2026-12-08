@@ -6,7 +6,7 @@
  * octets must be 0-255, port 1-65535, protocol socks5 where applicable.
  */
 
-import type { Anonymity, Candidate, CandidateMeta } from './types';
+import type { Anonymity, Candidate, CandidateMeta } from './types.ts';
 
 export type SourceKind = 'txt' | 'geonode_json' | 'monosans_json';
 

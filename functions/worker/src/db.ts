@@ -5,7 +5,7 @@
 
 import { Client, Storage, TablesDB, Query } from 'node-appwrite';
 import { InputFile } from 'node-appwrite/file';
-import type { Config } from './config';
+import type { Config } from './config.ts';
 import { gzipSync, gunzipSync } from 'node:zlib';
 
 type Row = Record<string, unknown>;
@@ -19,8 +19,10 @@ interface RowList {
 export class Db {
   private tdb: TablesDB;
   private storage: Storage;
+  private cfg: Config;
 
-  constructor(private cfg: Config) {
+  constructor(cfg: Config) {
+    this.cfg = cfg;
     const client = new Client()
       .setEndpoint(cfg.endpoint)
       .setProject(cfg.projectId)
