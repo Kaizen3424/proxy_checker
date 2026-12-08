@@ -34,11 +34,19 @@ export default async ({ req, res, log, error }: {
   log: (...args: unknown[]) => void;
   error: (...args: unknown[]) => void;
 }) => {
-  const cfg = loadConfig();
   const path = (req.path ?? '').replace(/^\/+|\/+$/g, '') || 'all';
   const started = Date.now();
 
   try {
+    if (path === 'debug-env') {
+      // Temporary: list env var NAMES only (no values) to debug injection.
+      const keys = Object.keys(process.env).filter((k) => /appwrite|worker|judge/i.test(k)).sort();
+      log(`[debug-env] keys=${JSON.stringify(keys)}`);
+      return res.json({ keys });
+    }
+
+    const cfg = loadConfig();
+
     if (path === 'setup') {
       const result = await setupSchema(cfg);
       log(`[setup] created=${JSON.stringify(result.created)} existing=${result.existing.length}`);
