@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asyncPool } from '../src/pool.js';
+import { asyncPool } from '../src/pool';
 
 describe('asyncPool', () => {
   it('maps all items with results in order', async () => {

@@ -1,10 +1,10 @@
 /** collect phase: fetch every enabled source, dedupe, upsert new candidates. */
 
-import { SOURCES, parseByKind } from '../sources.js';
-import { fetchText } from '../net.js';
-import { P1, P2 } from '../budget.js';
-import type { RunContext } from '../run.js';
-import type { Candidate, SourceResult } from '../types.js';
+import { SOURCES, parseByKind } from '../sources';
+import { fetchText } from '../net';
+import { P1, P2 } from '../budget';
+import type { RunContext } from '../run';
+import type { Candidate, SourceResult } from '../types';
 
 export interface CollectSummary {
   sources: SourceResult[];

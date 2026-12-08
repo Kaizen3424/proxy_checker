@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gradeAnonymity, parseJudgeBody } from '../src/checker.js';
+import { gradeAnonymity, parseJudgeBody } from '../src/checker';
 
 describe('parseJudgeBody', () => {
   it('parses our JSON judge', () => {

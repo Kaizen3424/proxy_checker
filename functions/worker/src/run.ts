@@ -1,11 +1,11 @@
 /** Shared per-execution context: config, db, budget, in-memory run state. */
 
-import type { Config } from './config.js';
-import { Db } from './db.js';
-import { P1, P2, P3, WriteBudget, type Priority } from './budget.js';
-import { judgeBaseline } from './checker.js';
-import { getEgressIp } from './net.js';
-import type { SourceHealth } from './types.js';
+import type { Config } from './config';
+import { Db } from './db';
+import { P1, P2, P3, WriteBudget, type Priority } from './budget';
+import { judgeBaseline } from './checker';
+import { getEgressIp } from './net';
+import type { SourceHealth } from './types';
 
 export interface IndexEntry {
   /** 'pending' = collected but not yet inserted into DB (budget); else DB status. */

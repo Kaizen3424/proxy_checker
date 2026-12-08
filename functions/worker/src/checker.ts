@@ -6,8 +6,8 @@
 import * as http from 'node:http';
 import * as https from 'node:https';
 import { SocksProxyAgent } from 'socks-proxy-agent';
-import type { Config } from './config.js';
-import type { Anonymity } from './types.js';
+import type { Config } from './config';
+import type { Anonymity } from './types';
 
 export interface CheckOutcome {
   alive: boolean;

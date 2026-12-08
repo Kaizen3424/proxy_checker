@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WriteBudget, P1, P2, P3, dayKey } from '../src/budget.js';
+import { WriteBudget, P1, P2, P3, dayKey } from '../src/budget';
 
 describe('WriteBudget', () => {
   it('allows P1 always until the hard ceiling', () => {

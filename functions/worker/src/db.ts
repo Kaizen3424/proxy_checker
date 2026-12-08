@@ -5,7 +5,7 @@
 
 import { Client, Storage, TablesDB, Query } from 'node-appwrite';
 import { InputFile } from 'node-appwrite/file';
-import type { Config } from './config.js';
+import type { Config } from './config';
 import { gzipSync, gunzipSync } from 'node:zlib';
 
 type Row = Record<string, unknown>;
