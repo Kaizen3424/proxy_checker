@@ -23,10 +23,10 @@ export function setNowForTests(fn: () => number): void {
   nowFn = fn;
 }
 
-export async function getSnapshot(env: SiteEnv = siteEnv(), apiKey?: string): Promise<Snapshot> {
+export async function getSnapshot(env: SiteEnv = siteEnv(), headerKey?: string): Promise<Snapshot> {
   if (cache && nowFn() - cache.fetchedAt < env.cacheTtlMs) return cache.snapshot;
   if (inflight) return inflight;
-  inflight = load(env, apiKey ?? env.apiKey);
+  inflight = load(env, headerKey);
   try {
     const snapshot = await inflight;
     cache = { snapshot, fetchedAt: nowFn() };
@@ -44,8 +44,35 @@ export async function getSnapshot(env: SiteEnv = siteEnv(), apiKey?: string): Pr
   }
 }
 
-async function load(env: SiteEnv, apiKey: string): Promise<Snapshot> {
-  if (!env.projectId || !apiKey) throw new NoSnapshotError();
+/**
+ * Key candidates in priority order: an explicitly configured env key first
+ * (SITE_APPWRITE_API_KEY — fully under our control), then the ephemeral key
+ * Appwrite injects as the x-appwrite-key request header (usable only when the
+ * site's granted scopes include Storage read).
+ */
+function keyCandidates(env: SiteEnv, headerKey?: string): string[] {
+  const keys: string[] = [];
+  if (env.apiKey) keys.push(env.apiKey);
+  if (headerKey && !keys.includes(headerKey)) keys.push(headerKey);
+  return keys;
+}
+
+async function load(env: SiteEnv, headerKey?: string): Promise<Snapshot> {
+  const keys = keyCandidates(env, headerKey);
+  if (!env.projectId || keys.length === 0) throw new NoSnapshotError();
+  let lastErr: unknown = null;
+  for (const key of keys) {
+    try {
+      return await fetchSnapshot(env, key);
+    } catch (e) {
+      if (e instanceof NoSnapshotError) throw e; // 404: no point retrying with another key
+      lastErr = e;
+    }
+  }
+  throw lastErr ?? new NoSnapshotError();
+}
+
+async function fetchSnapshot(env: SiteEnv, apiKey: string): Promise<Snapshot> {
   const url = `${env.endpoint}/storage/buckets/${env.bucketId}/files/${env.poolFileId}/download?project=${env.projectId}`;
   let res: Response;
   try {
