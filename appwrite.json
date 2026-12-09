@@ -1,5 +1,5 @@
 {
-  "projectId": "REPLACE_WITH_YOUR_PROJECT_ID",
+  "projectId": "6b18499700235bcc51f0",
   "projectName": "proxy-checker",
   "functions": [
     {
@@ -9,15 +9,16 @@
       "path": "functions/worker",
       "entrypoint": "src/main.ts",
       "commands": "npm install",
-      "schedule": "*/10 * * * *",
+      "schedule": "",
+      "interval": 60,
       "execute": ["any"],
       "events": [],
-      "scopes": ["tables.read", "tables.write", "attributes.read", "attributes.write", "indexes.read", "indexes.write", "buckets.read", "buckets.write", "files.read", "files.write"],
+      "scopes": ["tables.read", "tables.write", "columns.read", "columns.write", "indexes.read", "indexes.write", "rows.read", "rows.write", "buckets.read", "buckets.write", "files.read", "files.write"],
       "timeout": 900,
       "enabled": true,
       "logging": true,
-      "specification": "s-1vcpu-512mb",
-      "buildSpecification": "s-1vcpu-512mb"
+      "specification": "s-0.5vcpu-512mb",
+      "buildSpecification": "s-2vcpu-2gb"
     }
   ],
   "sites": [
@@ -32,8 +33,8 @@
       "outputDirectory": "dist",
       "timeout": 30,
       "buildRuntime": "node-22",
-      "runtimeSpecification": "s-1vcpu-512mb",
-      "buildSpecification": "s-1vcpu-512mb",
+      "runtimeSpecification": "s-0.5vcpu-512mb",
+      "buildSpecification": "s-2vcpu-2gb",
       "enabled": true,
       "logging": true
     }

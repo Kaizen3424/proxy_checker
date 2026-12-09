@@ -1,5 +1,28 @@
 # Deploying the proxy checker to Appwrite Cloud (Free)
 
+> **As actually deployed (Dec 2026), project `6b18499700235bcc51f0` (sgp).**
+> Free-plan realities that differ from the generic steps below:
+>
+> - **Cron expressions are not allowed** on Free (`billing_feature_unsupported`) —
+>   the worker uses **interval 60 min** instead (Functions → worker → Schedule).
+> - **Allowed specs** are `s-0.5vcpu-512mb` (runtime) and `s-2vcpu-2gb` (build) —
+>   set for both the function and the site; `appwrite.json` matches.
+> - Deployment goes through the **GitHub App connection** (repo `Kaizen3424/proxy_checker`,
+>   function root `functions/worker`, site root `site`): every push to `main`
+>   redeploys both. No CLI `appwrite push` needed.
+> - `APPWRITE_FUNCTION_API_KEY` is **not** auto-injected on this runtime — the
+>   worker uses an explicit `APPWRITE_API_KEY` variable (Databases + Storage
+>   read/write scopes) instead. The site needs none (it reads Storage snapshots
+>   via its own scopes).
+> - TablesDB columns build **asynchronously** (~20–30 s each) and `POST /columns/*`
+>   answers **202 processing**, not 201 — `/setup` already waits for
+>   `available` (up to 10 min/table) and is idempotent, so just re-run it if a
+>   run is interrupted.
+> - `/setup` must be executed **asynchronously** (`xasync: true`); synchronous
+>   executions are hard-capped at 30 s.
+> - **Scopes are `tables.*`/`columns.*`/`rows.*`** (TablesDB) — older
+>   `attributes.*` names don't exist in the TablesDB API.
+
 The stack is two deployables inside one Appwrite project:
 
 | Deployable | What it is | Free-plan usage |
