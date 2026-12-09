@@ -21,6 +21,15 @@ export function clientIp(ctx: APIContext): string {
   return xff ? (xff.split(',')[0] ?? 'unknown').trim() : 'unknown';
 }
 
+/**
+ * Appwrite Sites delivers the site's ephemeral API key on the `x-appwrite-key`
+ * request header of every SSR request — there is no env var for it at runtime.
+ * Server-side Appwrite calls (Storage snapshot reads) must forward it.
+ */
+export function requestApiKey(ctx: APIContext): string | undefined {
+  return ctx.request.headers.get('x-appwrite-key') ?? undefined;
+}
+
 export const CACHE_HEADERS: Record<string, string> = {
   'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
   'access-control-allow-origin': '*',

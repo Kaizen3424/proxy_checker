@@ -23,10 +23,10 @@ export function setNowForTests(fn: () => number): void {
   nowFn = fn;
 }
 
-export async function getSnapshot(env: SiteEnv = siteEnv()): Promise<Snapshot> {
+export async function getSnapshot(env: SiteEnv = siteEnv(), apiKey?: string): Promise<Snapshot> {
   if (cache && nowFn() - cache.fetchedAt < env.cacheTtlMs) return cache.snapshot;
   if (inflight) return inflight;
-  inflight = load(env);
+  inflight = load(env, apiKey ?? env.apiKey);
   try {
     const snapshot = await inflight;
     cache = { snapshot, fetchedAt: nowFn() };
@@ -44,11 +44,11 @@ export async function getSnapshot(env: SiteEnv = siteEnv()): Promise<Snapshot> {
   }
 }
 
-async function load(env: SiteEnv): Promise<Snapshot> {
-  if (!env.projectId || !env.apiKey) throw new NoSnapshotError();
+async function load(env: SiteEnv, apiKey: string): Promise<Snapshot> {
+  if (!env.projectId || !apiKey) throw new NoSnapshotError();
   const url = `${env.endpoint}/storage/buckets/${env.bucketId}/files/${env.poolFileId}/download?project=${env.projectId}`;
   const res = await fetch(url, {
-    headers: { 'x-appwrite-project': env.projectId, 'x-appwrite-key': env.apiKey },
+    headers: { 'x-appwrite-project': env.projectId, 'x-appwrite-key': apiKey },
     signal: AbortSignal.timeout(20_000),
   });
   if (res.status === 404) throw new NoSnapshotError();

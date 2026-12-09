@@ -4,7 +4,7 @@ import type { APIRoute } from 'astro';
 import { getSnapshot } from '../../../lib/pool';
 import { NoSnapshotError } from '../../../lib/env';
 import { STATIC_SOURCES } from '../../../lib/sources-static';
-import { checkRate, jsonError, jsonResponse } from '../_helpers';
+import { checkRate, jsonError, jsonResponse, requestApiKey } from '../_helpers';
 
 export const GET: APIRoute = async (ctx) => {
   const rate = checkRate(ctx);
@@ -16,7 +16,7 @@ export const GET: APIRoute = async (ctx) => {
   }
   let health = new Map<string, { lastFetchAt: string | null; lastStatus: string; entries: number }>();
   try {
-    const snapshot = await getSnapshot();
+    const snapshot = await getSnapshot(undefined, requestApiKey(ctx));
     for (const s of snapshot.sources) {
       health.set(s.id, { lastFetchAt: s.lastFetchAt, lastStatus: s.lastStatus, entries: s.entries });
     }

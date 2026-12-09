@@ -25,11 +25,14 @@ function num(keys: string[], dflt: number): number {
 
 export function siteEnv(): SiteEnv {
   return {
-    endpoint: pick(['SITE_APPWRITE_ENDPOINT', 'APPWRITE_ENDPOINT'], 'https://fra.cloud.appwrite.io/v1').replace(/\/$/, ''),
-    projectId: pick(['SITE_APPWRITE_PROJECT_ID', 'APPWRITE_PROJECT_ID'], ''),
+    // On Appwrite Sites, APPWRITE_SITE_API_ENDPOINT / APPWRITE_SITE_PROJECT_ID
+    // are injected automatically at run time; APPWRITE_ENDPOINT/PROJECT_ID cover
+    // self-hosted or function-embedded deployments.
+    endpoint: pick(['SITE_APPWRITE_ENDPOINT', 'APPWRITE_SITE_API_ENDPOINT', 'APPWRITE_ENDPOINT'], 'https://fra.cloud.appwrite.io/v1').replace(/\/$/, ''),
+    projectId: pick(['SITE_APPWRITE_PROJECT_ID', 'APPWRITE_SITE_PROJECT_ID', 'APPWRITE_PROJECT_ID'], ''),
     apiKey: pick(['SITE_APPWRITE_API_KEY', 'APPWRITE_API_KEY'], ''),
-    bucketId: pick(['SITE_APPWRITE_BUCKET_ID', 'APPWRITE_BUCKET_ID'], 'snapshots'),
-    poolFileId: pick(['SITE_APPWRITE_POOL_FILE_ID', 'APPWRITE_POOL_FILE_ID'], 'pool.json.gz'),
+    bucketId: pick(['SITE_APPWRITE_BUCKET_ID', 'APPWRITE_SITE_BUCKET_ID'], 'snapshots'),
+    poolFileId: pick(['SITE_APPWRITE_POOL_FILE_ID', 'APPWRITE_SITE_POOL_FILE_ID'], 'pool.json.gz'),
     cacheTtlMs: num(['SITE_POOL_CACHE_TTL_MS'], 600_000),
   };
 }

@@ -9,7 +9,7 @@ import type { APIRoute } from 'astro';
 import { getSnapshot } from '../../../lib/pool';
 import { NoSnapshotError } from '../../../lib/env';
 import { applyQuery, parseQuery, toCsv, toTxt, CursorError } from '../../../lib/query';
-import { CACHE_HEADERS, checkRate, jsonError, jsonResponse } from '../_helpers';
+import { CACHE_HEADERS, checkRate, jsonError, jsonResponse, requestApiKey } from '../_helpers';
 
 export const GET: APIRoute = async (ctx) => {
   const rate = checkRate(ctx);
@@ -28,7 +28,7 @@ export const GET: APIRoute = async (ctx) => {
 
   let snapshot;
   try {
-    snapshot = await getSnapshot();
+    snapshot = await getSnapshot(undefined, requestApiKey(ctx));
   } catch (e) {
     if (e instanceof NoSnapshotError) {
       return jsonError('NOT_READY', 'the checker has not published a snapshot yet — try again in a few minutes', 503);

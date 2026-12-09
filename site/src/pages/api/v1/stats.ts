@@ -3,7 +3,7 @@
 import type { APIRoute } from 'astro';
 import { getSnapshot } from '../../../lib/pool';
 import { NoSnapshotError } from '../../../lib/env';
-import { checkRate, jsonError, jsonResponse } from '../_helpers';
+import { checkRate, jsonError, jsonResponse, requestApiKey } from '../_helpers';
 
 export const GET: APIRoute = async (ctx) => {
   const rate = checkRate(ctx);
@@ -14,7 +14,7 @@ export const GET: APIRoute = async (ctx) => {
     });
   }
   try {
-    const snapshot = await getSnapshot();
+    const snapshot = await getSnapshot(undefined, requestApiKey(ctx));
     return jsonResponse({ ...snapshot.stats }, { 'x-ratelimit-remaining': String(rate.remaining) });
   } catch (e) {
     if (e instanceof NoSnapshotError) {
