@@ -47,10 +47,16 @@ export async function getSnapshot(env: SiteEnv = siteEnv(), apiKey?: string): Pr
 async function load(env: SiteEnv, apiKey: string): Promise<Snapshot> {
   if (!env.projectId || !apiKey) throw new NoSnapshotError();
   const url = `${env.endpoint}/storage/buckets/${env.bucketId}/files/${env.poolFileId}/download?project=${env.projectId}`;
-  const res = await fetch(url, {
-    headers: { 'x-appwrite-project': env.projectId, 'x-appwrite-key': apiKey },
-    signal: AbortSignal.timeout(20_000),
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: { 'x-appwrite-project': env.projectId, 'x-appwrite-key': apiKey },
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch (e) {
+    // Network/DNS/TLS failure reaching the Appwrite API from the SSR runtime.
+    throw new Error(`snapshot fetch network error: ${e instanceof Error ? e.message : String(e)}`);
+  }
   if (res.status === 404) throw new NoSnapshotError();
   if (!res.ok) throw new Error(`snapshot fetch failed: HTTP ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());

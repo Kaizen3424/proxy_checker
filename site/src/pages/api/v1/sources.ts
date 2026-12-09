@@ -22,7 +22,8 @@ export const GET: APIRoute = async (ctx) => {
     }
   } catch (e) {
     if (!(e instanceof NoSnapshotError)) {
-      return jsonError('SERVER_ERROR', 'failed to load snapshot', 500);
+      console.error('[sources] snapshot load failed:', e);
+      return jsonError('SERVER_ERROR', `failed to load snapshot: ${e instanceof Error ? e.message : String(e)}`, 500);
     }
     // No snapshot yet: serve the static registry with unknown health.
   }
