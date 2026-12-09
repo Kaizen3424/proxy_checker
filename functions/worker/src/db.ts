@@ -222,7 +222,9 @@ export async function setupSchema(cfg: Config): Promise<{ created: string[]; exi
     const deadline = Date.now() + timeoutMs;
     let listFailures = 0;
     while (pending.size > 0) {
-      r = await rest(cfg, 'GET', `/tablesdb/${cfg.databaseId}/tables/${tableId}/columns?queries[0]=limit(100)`);
+      // NOTE: no query params — the raw `queries[0]=...` form 400s and the
+      // default page limit (25) already covers our largest table (18 columns).
+      r = await rest(cfg, 'GET', `/tablesdb/${cfg.databaseId}/tables/${tableId}/columns`);
       if (r.status === 200) {
         listFailures = 0;
         const cols = ((r.json as { columns?: unknown } | null)?.columns ?? []) as Array<{ key?: string; status?: string }>;
