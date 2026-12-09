@@ -214,6 +214,28 @@ export async function setupSchema(cfg: Config): Promise<{ created: string[]; exi
   const exists = async (path: string): Promise<boolean> => (await rest(cfg, 'GET', path)).status === 200;
   let r: Awaited<ReturnType<typeof rest>>;
 
+  // Column creation on TablesDB is asynchronous: the API answers 201/202 with
+  // status "processing" and the column becomes usable only once it reports
+  // "available". Poll until every column of the table is available (or fails).
+  const waitColumnsAvailable = async (tableId: string, keys: string[], timeoutMs = 120_000): Promise<void> => {
+    const pending = new Set(keys);
+    const deadline = Date.now() + timeoutMs;
+    while (pending.size > 0) {
+      r = await rest(cfg, 'GET', `/tablesdb/${cfg.databaseId}/tables/${tableId}/columns?queries[0]=limit(100)`);
+      if (r.status === 200) {
+        const cols = ((r.json as { columns?: unknown } | null)?.columns ?? []) as Array<{ key?: string; status?: string }>;
+        for (const c of cols) {
+          if (typeof c.key !== 'string' || !pending.has(c.key)) continue;
+          if (c.status === 'available') pending.delete(c.key);
+          else if (c.status === 'failed') throw new Error(`column ${tableId}.${c.key} failed to build`);
+        }
+      }
+      if (pending.size === 0) break;
+      if (Date.now() > deadline) throw new Error(`columns not available in time: ${tableId} [${[...pending].join(', ')}]`);
+      await new Promise<void>((resolve) => setTimeout(resolve, 1_500));
+    }
+  };
+
   if (!(await exists(`/tablesdb/${cfg.databaseId}`))) {
     r = await rest(cfg, 'POST', '/tablesdb', { databaseId: cfg.databaseId, name: 'proxydb' });
     if (r.status === 201) note(`database:${cfg.databaseId}`, 201);
@@ -244,14 +266,17 @@ export async function setupSchema(cfg: Config): Promise<{ created: string[]; exi
 
     for (const col of columns) {
       // TablesDB columns are created via typed sub-resources (/columns/string, ...).
+      // 201 = created synchronously, 202 = created and still processing, 409 = already exists.
       const kind = col.type === 'varchar' ? 'string' : col.type;
       const body: Record<string, unknown> = { key: col.key, required: col.required ?? false };
       if (col.type === 'varchar') body['size'] = col.size;
       if (col.array) body['array'] = true;
       r = await rest(cfg, 'POST', `/tablesdb/${cfg.databaseId}/tables/${tableId}/columns/${kind}`, body);
-      if (r.status === 201) note(`column:${tableId}.${col.key}`, 201);
+      if (r.status === 201 || r.status === 202) note(`column:${tableId}.${col.key}`, 201);
       else if (r.status !== 409) throw new Error(`column ${tableId}.${col.key} failed: ${r.status} ${JSON.stringify(r.json)}`);
     }
+
+    await waitColumnsAvailable(tableId, columns.map((c) => c.key));
   }
 
   if (!(await exists(`/storage/buckets/${cfg.bucketId}`))) {
