@@ -217,18 +217,22 @@ export async function setupSchema(cfg: Config): Promise<{ created: string[]; exi
   // Column creation on TablesDB is asynchronous: the API answers 201/202 with
   // status "processing" and the column becomes usable only once it reports
   // "available". Poll until every column of the table is available (or fails).
-  const waitColumnsAvailable = async (tableId: string, keys: string[], timeoutMs = 120_000): Promise<void> => {
+  const waitColumnsAvailable = async (tableId: string, keys: string[], timeoutMs = 600_000): Promise<void> => {
     const pending = new Set(keys);
     const deadline = Date.now() + timeoutMs;
+    let listFailures = 0;
     while (pending.size > 0) {
       r = await rest(cfg, 'GET', `/tablesdb/${cfg.databaseId}/tables/${tableId}/columns?queries[0]=limit(100)`);
       if (r.status === 200) {
+        listFailures = 0;
         const cols = ((r.json as { columns?: unknown } | null)?.columns ?? []) as Array<{ key?: string; status?: string }>;
         for (const c of cols) {
           if (typeof c.key !== 'string' || !pending.has(c.key)) continue;
           if (c.status === 'available') pending.delete(c.key);
           else if (c.status === 'failed') throw new Error(`column ${tableId}.${c.key} failed to build`);
         }
+      } else if (++listFailures > 20) {
+        throw new Error(`column list for ${tableId} kept failing: last status ${r.status}`);
       }
       if (pending.size === 0) break;
       if (Date.now() > deadline) throw new Error(`columns not available in time: ${tableId} [${[...pending].join(', ')}]`);
