@@ -236,10 +236,12 @@ export async function setupSchema(cfg: Config): Promise<{ created: string[]; exi
     else if (r.status !== 409) throw new Error(`table ${tableId} create failed: ${r.status} ${JSON.stringify(r.json)}`);
 
     for (const col of columns) {
-      const body: Record<string, unknown> = { key: col.key, type: col.type, required: col.required ?? false };
-      if (col.size !== undefined) body['size'] = col.size;
+      // TablesDB columns are created via typed sub-resources (/columns/string, ...).
+      const kind = col.type === 'varchar' ? 'string' : col.type;
+      const body: Record<string, unknown> = { key: col.key, required: col.required ?? false };
+      if (col.type === 'varchar') body['size'] = col.size;
       if (col.array) body['array'] = true;
-      r = await rest(cfg, 'POST', `/tablesdb/${cfg.databaseId}/tables/${tableId}/columns`, body);
+      r = await rest(cfg, 'POST', `/tablesdb/${cfg.databaseId}/tables/${tableId}/columns/${kind}`, body);
       if (r.status === 201) note(`column:${tableId}.${col.key}`, 201);
       else if (r.status !== 409) throw new Error(`column ${tableId}.${col.key} failed: ${r.status} ${JSON.stringify(r.json)}`);
     }
