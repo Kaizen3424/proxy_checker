@@ -108,6 +108,9 @@ export default async ({ req, res, log, error }: {
     summary['budgetUsed'] = `${ctx.budget.used}/${ctx.budget.cap}`;
     summary['elapsedMs'] = Date.now() - started;
     await flushBudget(ctx);
+    // Release the re-entrancy lock: a completed run must not block the next
+    // one for the rest of the freshness window.
+    await ctx.db.setMeta('lock', { runId: ctx.runId, at: new Date(0).toISOString() });
     log(`[done] ${JSON.stringify(summary)}`);
     return res.json(summary);
   } catch (e) {
