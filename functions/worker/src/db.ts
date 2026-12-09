@@ -211,9 +211,14 @@ export async function setupSchema(cfg: Config): Promise<{ created: string[]; exi
     (status === 201 ? created : existing).push(what);
   };
 
-  let r = await rest(cfg, 'POST', '/tablesdb', { databaseId: cfg.databaseId, name: 'proxydb' });
-  if (r.status === 201) note(`database:${cfg.databaseId}`, 201);
-  else if (r.status !== 409) throw new Error(`database create failed: ${r.status} ${JSON.stringify(r.json)}`);
+  const exists = async (path: string): Promise<boolean> => (await rest(cfg, 'GET', path)).status === 200;
+  let r: Awaited<ReturnType<typeof rest>>;
+
+  if (!(await exists(`/tablesdb/${cfg.databaseId}`))) {
+    r = await rest(cfg, 'POST', '/tablesdb', { databaseId: cfg.databaseId, name: 'proxydb' });
+    if (r.status === 201) note(`database:${cfg.databaseId}`, 201);
+    else if (r.status !== 409) throw new Error(`database create failed: ${r.status} ${JSON.stringify(r.json)}`);
+  } else existing.push(`database:${cfg.databaseId}`);
 
   const tables: [string, string, ColumnDef[], string[]][] = [
     [cfg.tableCandidates, 'candidates', CANDIDATE_COLUMNS, []],
@@ -227,13 +232,15 @@ export async function setupSchema(cfg: Config): Promise<{ created: string[]; exi
   ];
 
   for (const [tableId, name, columns, permissions] of tables) {
-    r = await rest(cfg, 'POST', `/tablesdb/${cfg.databaseId}/tables`, {
-      tableId,
-      name,
-      permissions,
-    });
-    if (r.status === 201) note(`table:${tableId}`, 201);
-    else if (r.status !== 409) throw new Error(`table ${tableId} create failed: ${r.status} ${JSON.stringify(r.json)}`);
+    if (!(await exists(`/tablesdb/${cfg.databaseId}/tables/${tableId}`))) {
+      r = await rest(cfg, 'POST', `/tablesdb/${cfg.databaseId}/tables`, {
+        tableId,
+        name,
+        permissions,
+      });
+      if (r.status === 201) note(`table:${tableId}`, 201);
+      else if (r.status !== 409) throw new Error(`table ${tableId} create failed: ${r.status} ${JSON.stringify(r.json)}`);
+    } else existing.push(`table:${tableId}`);
 
     for (const col of columns) {
       // TablesDB columns are created via typed sub-resources (/columns/string, ...).
@@ -247,16 +254,18 @@ export async function setupSchema(cfg: Config): Promise<{ created: string[]; exi
     }
   }
 
-  r = await rest(cfg, 'POST', '/storage/buckets', {
-    bucketId: cfg.bucketId,
-    name: 'snapshots',
-    fileSecurity: false,
-    enabled: true,
-    maximumFileSize: 5_000_000,
-    allowedExtensions: ['gz', 'json'],
-  });
-  if (r.status === 201) note(`bucket:${cfg.bucketId}`, 201);
-  else if (r.status !== 409) throw new Error(`bucket create failed: ${r.status} ${JSON.stringify(r.json)}`);
+  if (!(await exists(`/storage/buckets/${cfg.bucketId}`))) {
+    r = await rest(cfg, 'POST', '/storage/buckets', {
+      bucketId: cfg.bucketId,
+      name: 'snapshots',
+      fileSecurity: false,
+      enabled: true,
+      maximumFileSize: 5_000_000,
+      allowedExtensions: ['gz', 'json'],
+    });
+    if (r.status === 201) note(`bucket:${cfg.bucketId}`, 201);
+    else if (r.status !== 409) throw new Error(`bucket create failed: ${r.status} ${JSON.stringify(r.json)}`);
+  } else existing.push(`bucket:${cfg.bucketId}`);
 
   return { created, existing };
 }
