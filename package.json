@@ -3,8 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "build": "npm --prefix site run build",
+    "start": "npm --prefix site run start",
+    "build:site": "npm --prefix site run build",
     "test": "npm --prefix functions/worker test && npm --prefix site test",
-    "typecheck": "npm --prefix functions/worker run typecheck && npm --prefix site run typecheck",
-    "build:site": "npm --prefix site run build"
+    "typecheck": "npm --prefix functions/worker run typecheck && npm --prefix site run typecheck"
   }
 }
