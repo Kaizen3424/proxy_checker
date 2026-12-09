@@ -73,22 +73,20 @@ export async function collect(ctx: RunContext): Promise<CollectSummary> {
     }
   }
 
-  const okNew = await ctx.writeRows(cfg.tableCandidates, freshRows, P2);
-  if (okNew) {
-    for (const r of freshRows) ctx.candidateIndex.set(String(r['$id']), { status: 'new', lastSeen: now });
-    inserted = freshRows.length;
-  } else {
-    // Budget refused: entries stay 'pending' and are retried next run.
-    inserted = 0;
-  }
+  const writtenNew = await ctx.writeRows(cfg.tableCandidates, freshRows, P2);
+  // Mark only what actually landed; the deferred tail stays 'pending' and is
+  // retried next run.
+  for (const r of freshRows.slice(0, writtenNew)) ctx.candidateIndex.set(String(r['$id']), { status: 'new', lastSeen: now });
+  inserted = writtenNew;
   if (reactivateRows.length > 0) {
-    const ok = await ctx.writeRows(cfg.tableCandidates, reactivateRows, P1);
-    if (!ok) {
-      for (const r of reactivateRows) {
+    const writtenRe = await ctx.writeRows(cfg.tableCandidates, reactivateRows, P1);
+    if (writtenRe < reactivateRows.length) {
+      // Roll back the in-memory transition for the deferred tail.
+      for (const r of reactivateRows.slice(writtenRe)) {
         const entry = ctx.candidateIndex.get(String(r['$id']));
-        if (entry) entry.status = 'dead'; // roll back the in-memory transition
+        if (entry) entry.status = 'dead';
       }
-      reactivated = 0;
+      reactivated = writtenRe;
     }
   }
 

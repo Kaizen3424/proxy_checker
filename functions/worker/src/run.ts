@@ -26,12 +26,13 @@ export interface RunContext {
   candidateIndex: Map<string, IndexEntry>;
   log: (...args: unknown[]) => void;
 
-  /** Budget-guarded bulk upsert. Returns false when the budget refused. */
+  /** Budget-guarded bulk upsert. Returns the number of rows actually written;
+   *  a tail that exceeds the remaining budget is deferred (not an error). */
   writeRows(
     tableId: string,
     rows: Record<string, unknown>[],
     priority: Priority,
-  ): Promise<boolean>;
+  ): Promise<number>;
 
   deadlineReached(): boolean;
   remainingMs(): number;
@@ -61,13 +62,17 @@ export async function createRunContext(
     candidateIndex: new Map(),
     log,
     writeRows: async (tableId, rows, priority) => {
-      if (rows.length === 0) return true;
-      if (!budget.tryConsume(rows.length, priority)) {
-        log(`[budget] refused ${rows.length} ${priority === P3 ? 'P3' : priority === P2 ? 'P2' : 'P1'} writes to ${tableId} (used ${budget.used}/${budget.cap})`);
-        return false;
+      if (rows.length === 0) return 0;
+      // Admit the largest prefix that fits this priority's ceiling and defer
+      // the tail (collect keeps deferred entries 'pending' for the next run).
+      const take = Math.min(rows.length, Math.max(0, budget.remainingFor(priority)));
+      if (take < rows.length) {
+        log(`[budget] deferring ${rows.length - take} ${priority === P3 ? 'P3' : priority === P2 ? 'P2' : 'P1'} writes to ${tableId} (used ${budget.used}/${budget.cap})`);
       }
-      await db.upsertRows(tableId, rows);
-      return true;
+      if (take === 0) return 0;
+      budget.consume(take);
+      await db.upsertRows(tableId, rows.slice(0, take));
+      return take;
     },
     deadlineReached: () => Date.now() - ctx.startedAt > cfg.runBudgetMs,
     remainingMs: () => cfg.runBudgetMs - (Date.now() - ctx.startedAt),

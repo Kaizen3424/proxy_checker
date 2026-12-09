@@ -53,7 +53,7 @@ export default async ({ req, res, log, error }: {
       }
       const ctx = await makeCtx(cfg, log);
       const candidates = parseSeed(body.list);
-      const ok = await ctx.writeRows(cfg.tableCandidates, candidates.map((c) => ({
+      const written = await ctx.writeRows(cfg.tableCandidates, candidates.map((c) => ({
         $id: c.id,
         ip: c.ip,
         port: c.port,
@@ -64,7 +64,7 @@ export default async ({ req, res, log, error }: {
         sources: c.sources,
       })), P2);
       await flushBudget(ctx);
-      return res.json({ ok, candidates: candidates.length, budgetUsed: ctx.budget.used });
+      return res.json({ ok: written > 0, written, candidates: candidates.length, budgetUsed: ctx.budget.used });
     }
 
     if (path !== 'all' && path !== 'collect' && path !== 'validate' && path !== 'publish') {

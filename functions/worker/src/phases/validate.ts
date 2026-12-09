@@ -144,28 +144,28 @@ async function applyCandidateOutcome(
       recent: '1',
       consecutiveFails: 0,
     };
-    const okProxy = await ctx.writeRows(cfg.tableProxies, [proxyRow], P1);
-    const okCand = await ctx.writeRows(
+    const nProxy = await ctx.writeRows(cfg.tableProxies, [proxyRow], P1);
+    const nCand = await ctx.writeRows(
       cfg.tableCandidates,
       [{ $id: row.$id, status: 'live', consecutiveFails: 0, lastSeen: now }],
       P1,
     );
-    if (okProxy) {
+    if (nProxy > 0) {
       ctx.candidateIndex.set(row.$id, { status: 'live', lastSeen: now });
-      return (okProxy ? 1 : 0) + (okCand ? 1 : 0);
+      return nCand > 0 ? 2 : 1;
     }
     return 0;
   }
 
   const fails = (row.consecutiveFails ?? 0) + 1;
   const status = fails >= 3 ? 'dead' : row.status === 'retry' ? 'retry' : 'new';
-  const ok = await ctx.writeRows(
+  const n = await ctx.writeRows(
     cfg.tableCandidates,
     [{ $id: row.$id, consecutiveFails: fails, status, lastSeen: now }],
     P1,
   );
-  if (ok) ctx.candidateIndex.set(row.$id, { status, lastSeen: now });
-  return ok ? 1 : 0;
+  if (n > 0) ctx.candidateIndex.set(row.$id, { status, lastSeen: now });
+  return n > 0 ? 1 : 0;
 }
 
 // ── proxies (live pool) ─────────────────────────────────────────────────────
@@ -188,25 +188,25 @@ async function applyProxyOutcome(
       } catch {
         /* already gone */
       }
-      const ok = await ctx.writeRows(
+      const n = await ctx.writeRows(
         cfg.tableCandidates,
         [{ $id: row.$id, status: 'dead', consecutiveFails: 3, lastSeen: now }],
         P1,
       );
-      if (ok) {
+      if (n > 0) {
         ctx.candidateIndex.set(row.$id, { status: 'dead', lastSeen: now });
         writes++;
       }
       return writes;
     }
     if (!death.changes) return 0;
-    const ok = await ctx.writeRows(cfg.tableProxies, [death.changes], P1);
-    return ok ? 1 : 0;
+    const nDeath = await ctx.writeRows(cfg.tableProxies, [death.changes], P1);
+    return nDeath > 0 ? 1 : 0;
   }
 
   const merge = mergeLiveUpdate(row, outcome, now, STALE_TIMESTAMP_MS);
   if (!merge) return 0;
   const priority: Priority = merge.priority === P1 ? P1 : P3;
-  const ok = await ctx.writeRows(cfg.tableProxies, [merge.changes], priority);
-  return ok ? 1 : 0;
+  const nMerge = await ctx.writeRows(cfg.tableProxies, [merge.changes], priority);
+  return nMerge > 0 ? 1 : 0;
 }

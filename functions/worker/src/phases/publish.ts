@@ -143,11 +143,11 @@ async function incrementChecksCounter(ctx: RunContext): Promise<number> {
       /* start fresh */
     }
   }
-  const ok = await ctx.writeRows(
+  const written = await ctx.writeRows(
     ctx.cfg.tableMeta,
     [{ $id: 'checks', value: JSON.stringify({ dateKey: dayKey, count }) }],
     P2,
   );
-  if (!ok) return count - ctx.checked; // report last known value when budget refused
+  if (written === 0) return count - ctx.checked; // report last known value when budget refused
   return count;
 }

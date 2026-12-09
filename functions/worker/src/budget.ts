@@ -60,6 +60,17 @@ export class WriteBudget {
     return true;
   }
 
+  /** How many unit-cost writes still fit under this priority's ceiling. */
+  remainingFor(priority: Priority): number {
+    const ceiling = priority === P1 ? this.cap * 1.25 : this.cap;
+    return Math.floor(ceiling - this.used);
+  }
+
+  /** Consume without checking — caller must stay within remainingFor(). */
+  consume(cost: number): void {
+    this.used += cost;
+  }
+
   serialize(): string {
     return JSON.stringify({ dateKey: this.dateKey, used: this.used } satisfies Serialized);
   }
