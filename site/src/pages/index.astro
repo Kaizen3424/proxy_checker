@@ -99,12 +99,9 @@ import Base from '../layouts/Base.astro';
       return `${Math.round(h / 24)}d ago`;
     }
 
-    function render(reset: boolean): void {
+    function render(): void {
       const tbody = $('rows');
-      if (reset) {
-        tbody.innerHTML = '';
-        rows = [];
-      }
+      tbody.innerHTML = '';
       if (rows.length === 0) {
         tbody.innerHTML = '<tr><td colspan="8" class="empty">No proxies match these filters.</td></tr>';
       }
@@ -146,18 +143,31 @@ import Base from '../layouts/Base.astro';
     async function loadProxies(reset: boolean): Promise<void> {
       const p = qs();
       if (!reset && cursor) p.set('cursor', cursor);
-      const resp = await fetch(`/api/v1/proxies?${p.toString()}`);
-      if (!resp.ok) {
-        $('rows').innerHTML = `<tr><td colspan="8" class="empty">API error ${resp.status} — try again shortly.</td></tr>`;
+      try {
+        const resp = await fetch(`/api/v1/proxies?${p.toString()}`);
+        if (!resp.ok) {
+          rows = [];
+          cursor = null;
+          $('rows').innerHTML = `<tr><td colspan="8" class="empty">API error ${resp.status} — try again shortly.</td></tr>`;
+          $('count-note').textContent = '';
+          ($('btn-more') as HTMLButtonElement).hidden = true;
+          return;
+        }
+        const json = (await resp.json()) as ApiResp;
+        cursor = json.pagination.nextCursor;
+        if (reset) rows = json.data;
+        else rows = rows.concat(json.data);
+        $('count-note').textContent = `showing ${rows.length} of ${json.pagination.total}`;
+        ($('btn-more') as HTMLButtonElement).hidden = !cursor;
+      } catch {
+        rows = [];
+        cursor = null;
+        $('rows').innerHTML = '<tr><td colspan="8" class="empty">Could not load proxies — check your connection and try again.</td></tr>';
+        $('count-note').textContent = '';
+        ($('btn-more') as HTMLButtonElement).hidden = true;
         return;
       }
-      const json = (await resp.json()) as ApiResp;
-      cursor = json.pagination.nextCursor;
-      if (reset) rows = json.data;
-      else rows = rows.concat(json.data);
-      $('count-note').textContent = `showing ${rows.length} of ${json.pagination.total}`;
-      ($('btn-more') as HTMLButtonElement).hidden = !cursor;
-      render(reset);
+      render();
     }
 
     $('btn-apply').addEventListener('click', () => { cursor = null; loadProxies(true); });
