@@ -33,7 +33,7 @@ export const GET: APIRoute = async (ctx) => {
     if (e instanceof NoSnapshotError) {
       return jsonError('NOT_READY', 'the checker has not published a snapshot yet — try again in a few minutes', 503);
     }
-    console.error(`[${f}] snapshot load failed:`, e);
+    console.error("snapshot load failed:", e);
     return jsonError('SERVER_ERROR', `failed to load snapshot: ${e instanceof Error ? e.message : String(e)}`, 500);
   }
 
