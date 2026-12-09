@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "npm --prefix site run build",
+    "postinstall": "npm --prefix site install --no-audit --no-fund",
+    "build": "npm --prefix site install --no-audit --no-fund && npm --prefix site run build",
     "start": "npm --prefix site run start",
     "build:site": "npm --prefix site run build",
     "test": "npm --prefix functions/worker test && npm --prefix site test",
